@@ -1,6 +1,7 @@
 // @ts-nocheck
 import React, { useEffect, useState } from 'react';
 import { Filter, ArrowUpDown, ShieldAlert, Wrench } from 'lucide-react';
+import { API_URL, MOCK_INCIDENTS } from '../../mockBackend';
 
 interface IncidentReport {
   id: string;
@@ -20,14 +21,20 @@ export default function MaintenanceFeed() {
   const [sortBy, setSortBy] = useState<'newest' | 'oldest' | 'confidence'>('newest');
 
   useEffect(() => {
-    fetch('http://localhost:8000/api/incidents')
+    if (!API_URL) {
+      setIncidents(MOCK_INCIDENTS);
+      setLoading(false);
+      return;
+    }
+    fetch(`${API_URL}/api/incidents`)
       .then((res) => res.json())
       .then((data) => {
         setIncidents(data);
         setLoading(false);
       })
       .catch((err) => {
-        console.error('Error fetching incidents:', err);
+        console.error('Error fetching incidents, using in-browser data:', err);
+        setIncidents(MOCK_INCIDENTS);
         setLoading(false);
       });
   }, []);
